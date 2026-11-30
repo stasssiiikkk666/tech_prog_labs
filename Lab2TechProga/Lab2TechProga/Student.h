@@ -25,5 +25,6 @@ public:
 	string GetGradesArray() const { return grades; }
 	float GetAverageMark() const { return averageMark; }
 	
+	void PrintStudent() const;
 	Student& operator=(const Student& other);
 };

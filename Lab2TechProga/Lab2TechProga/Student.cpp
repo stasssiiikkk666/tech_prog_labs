@@ -44,7 +44,7 @@ Student::~Student()
 		delete[] gradesArray;
 		gradesArray = nullptr;
 	}
-	cout << "Student Destructor was called." << endl;
+	cout << "\nStudent Destructor was called." << endl;
 }
 
 void Student::SetFIO(string FIO)
@@ -83,14 +83,11 @@ void Student::SetAverageMark()
 	averageMark = sum / sizeGrades;
 }
 
-//void Student::GetGradesArray() const
-//{
-//	for (int i = 0; i < sizeGrades; i++) {
-//		if (i != sizeGrades - 1) {
-//			cout << "[ " << gradesArray
-//		}
-//	}
-//}
+void Student::PrintStudent() const
+{
+	cout << "\nStudent's full name: " << this->FIO << endl;
+	cout << "Average Mark: " << this->averageMark << endl;
+}
 
 Student& Student::operator=(const Student& other)
 {
