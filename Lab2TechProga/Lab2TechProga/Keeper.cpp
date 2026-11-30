@@ -33,6 +33,7 @@ void Keeper::SetArrayGroup(string subjects, int groupNumber)
 	if (sizeKeeper == 0 && arrayGroups == nullptr) {
 		arrayGroups = new Group[sizeKeeper + 1];
 		arrayGroups[sizeKeeper] = Group(subjects, groupNumber);
+		sizeKeeper++;
 	}
 	else {
 		Group* copyArray = new Group[sizeKeeper + 1];
@@ -42,8 +43,18 @@ void Keeper::SetArrayGroup(string subjects, int groupNumber)
 		copyArray[sizeKeeper] = Group(subjects, groupNumber);
 		delete[] arrayGroups;
 		arrayGroups = copyArray;
+		sizeKeeper++;
+		for (int i = 0; i < sizeKeeper - 1; i++) {
+			for (int j = i + 1; j < sizeKeeper; j++) {
+				if (arrayGroups[i].GetGroupNumber() > arrayGroups[j].GetGroupNumber()) {
+					Group copy(arrayGroups[i]);
+					arrayGroups[i] = arrayGroups[j];
+					arrayGroups[j] = copy;
+				}
+			}
+		}
 	}
-	sizeKeeper++;
+
 	cout << "Group " << groupNumber << " has successfully added." << endl;
 }
 
@@ -72,10 +83,35 @@ void Keeper::PrintGroups() const
 			cout << "Group number: " << arrayGroups[i].GetGroupNumber() << endl;
 			cout << "Group's subjects: " << arrayGroups[i].GetSubjects() << endl;
 			cout << "Amount of students: " << arrayGroups[i].GetSizeGroup() << endl;
+			cout << "Group Average mark: " << arrayGroups[i].GetAverageMark() << endl;
 		}
 	}
 	else {
 		cout << "Before Printing, please, add 1 or more group(s)!" << endl;
+	}
+}
+
+void Keeper::PrintStudents() const
+{
+	Student* students = nullptr;
+	for (int i = 0; i < sizeKeeper; i++) {
+		if (arrayGroups[i].GetSizeGroup() > 0) {
+			students = arrayGroups[i].GetArrayStudents();
+			bool isFind = false;
+			for (int j = 0; j < arrayGroups[i].GetSizeGroup(); j++) {
+				if (students[j].GetAverageMark() > 4.0) {
+					cout << endl;
+					students[j].PrintStudent();
+					cout << "Number of the group: " << arrayGroups[i].GetGroupNumber();
+					isFind = true;
+				}
+				else { continue; }
+			}
+			if (!isFind) { cout << "\nNo group has students with an average score >4.0" << endl; }
+		}
+		else {
+			cout << "\nBefore printing, please, add students to groups!" << endl;
+		}
 	}
 }
 

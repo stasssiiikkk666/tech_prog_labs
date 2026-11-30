@@ -17,6 +17,7 @@ public:
 
 	void FindGroup(int number, int choice);
 	void PrintGroups() const;
+	void PrintStudents() const;
 
 	Keeper& operator=(const Keeper& other);
 };
