@@ -36,6 +36,12 @@ void Keeper::SetArrayGroup(string subjects, int groupNumber)
 		sizeKeeper++;
 	}
 	else {
+		for (int i = 0; i < sizeKeeper; i++) {
+			if (arrayGroups[i].GetGroupNumber() == groupNumber) {
+				throw Exceptions{ "The group with the number " + to_string(groupNumber) + "already exists"};
+			}
+			else { continue; }
+		}
 		Group* copyArray = new Group[sizeKeeper + 1];
 		for (int i = 0; i < sizeKeeper; i++) {
 			copyArray[i] = arrayGroups[i];
