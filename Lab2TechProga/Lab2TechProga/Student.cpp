@@ -1,4 +1,5 @@
 #include "Student.h"
+#include <cctype>
 
 Student::Student()
 {
@@ -54,39 +55,50 @@ void Student::SetFIO(string FIO)
 
 void Student::SetGradesArray(string marks)
 {
+
 	int mark;
 	istringstream iss(marks); //чтение ИЗ входного потока
 	while (iss >> mark) {
-		if (sizeGrades == 0) {
-			gradesArray = new int[sizeGrades + 1];
-			gradesArray[sizeGrades] = mark;
-		}
-		else {
-			int* copyArray = new int[sizeGrades + 1];
-			for (int i = 0; i < sizeGrades; i++) {
-				copyArray[i] = gradesArray[i];
+			if (sizeGrades == 0) {
+				gradesArray = new int[sizeGrades + 1];
+				gradesArray[sizeGrades] = mark;
 			}
-			copyArray[sizeGrades] = mark;
-			delete[] gradesArray;
-			gradesArray = copyArray;
-		}
-		sizeGrades++;
+			else {
+				int* copyArray = new int[sizeGrades + 1];
+				for (int i = 0; i < sizeGrades; i++) {
+					copyArray[i] = gradesArray[i];
+				}
+				copyArray[sizeGrades] = mark;
+				delete[] gradesArray;
+				gradesArray = copyArray;
+			}
+			sizeGrades++;
 	}
 }
 
 void Student::SetAverageMark()
 {
-	float sum = 0;
-	for (int i = 0; i < sizeGrades; i++) {
-		sum += gradesArray[i];
+	if (sizeGrades == 0) {
+		throw Exceptions{ "Dividing by zero isn't apply!!!" };
 	}
-	averageMark = sum / sizeGrades;
+	else {
+		float sum = 0;
+		for (int i = 0; i < sizeGrades; i++) {
+			sum += gradesArray[i];
+		}
+		averageMark = sum / sizeGrades;
+	}
 }
 
 void Student::PrintStudent() const
 {
 	cout << "\nStudent's full name: " << this->FIO << endl;
 	cout << "Average Mark: " << this->averageMark << endl;
+}
+
+void Student::DeleteStudent()
+{
+	this->~Student();
 }
 
 Student& Student::operator=(const Student& other)
@@ -112,4 +124,20 @@ Student& Student::operator=(const Student& other)
 	return *this;
 }
 
+ostream& operator<<(ostream& to, const Student& student)
+{
+	return to << student.GetFIO() << "\n" << student.GetGradesArray() << "\n" << student.GetAverageMark();
+}
 
+istream& operator>>(istream& from, Student& student)
+{
+	string FIO;
+	string grades;
+	getline(from, FIO);
+	getline(from, grades);
+	if (from) {
+		student.SetFIO(FIO);
+		student.SetGradesArray(grades);
+	}
+	return from;
+}

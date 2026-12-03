@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include <sstream>
+#include "Exceptions.h"
 using namespace std;
 
 class Student {
@@ -26,5 +27,8 @@ public:
 	float GetAverageMark() const { return averageMark; }
 	
 	void PrintStudent() const;
+	void DeleteStudent();
 	Student& operator=(const Student& other);
 };
+ostream& operator<<(ostream& to, const Student& student);
+istream& operator>>(istream& from, Student& student);
