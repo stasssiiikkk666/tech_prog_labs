@@ -55,7 +55,8 @@ void Zadanie1Menu()
 		cout << "[1] Add Group" << endl;
 		cout << "[2] Print Groups" << endl;
 		cout << "[3] Edit Group" << endl;
-		cout << "[4] Print Students with average >4.0" << endl;
+		cout << "[4] Delete Group" << endl;
+		cout << "[5] Print Students with average >4.0" << endl;
 		cout << "[0] Back" << endl;
 		cout << "Enter your choice: ";
 		getline(cin, choice);
@@ -87,9 +88,18 @@ void Zadanie1Menu()
 				}
 				else { EditGroup(); }
 				break;
-			case 4:
+			case 4: {
+				string number;
+				cout << "Enter number of the group: ";
+				getline(cin, number);
+				InvalidInput(number);
+				keeper.DeleteGroup(stoi(number));
+				break;
+			}
+			case 5: {
 				keeper.PrintStudents();
 				break;
+			}
 			case 0:
 				break;
 			default:
@@ -115,14 +125,16 @@ void EditGroup()
 		cout << "Enter your choice: ";
 		getline(cin, choice);
 		try {
-			InvalidInput(choice);
+			string number;
+			if (choice != "0") {
+				InvalidInput(choice);
+				cout << "Enter number of the group: ";
+				getline(cin, number);
+				InvalidInput(number);
+			}
 			switch (stoi(choice)) {
 			case 1: {
 				try {
-					string number;
-					cout << "Enter number of the group: ";
-					getline(cin, number);
-					InvalidInput(number);
 					keeper.FindGroup(stoi(number), stoi(choice));
 				}
 				catch (const Exceptions& ex) {
@@ -131,15 +143,16 @@ void EditGroup()
 				break;
 			}
 			case 2:
+				try {
+					keeper.FindGroup(stoi(number), stoi(choice));
+				}
+				catch (const Exceptions& ex) {
+					cout << ex.GetMessge() << endl;
+				}
 				break;
 			case 3:
 				try {
-					string number;
-					cout << "Enter number of the group: ";
-					getline(cin, number);
-					InvalidInput(number);
 					keeper.FindGroup(stoi(number), stoi(choice));
-
 				}
 				catch (const Exceptions& ex) {
 					cout << ex.GetMessge() << endl;
