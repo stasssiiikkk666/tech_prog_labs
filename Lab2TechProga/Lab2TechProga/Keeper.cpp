@@ -38,7 +38,7 @@ void Keeper::SetArrayGroup(string subjects, int groupNumber)
 	else {
 		for (int i = 0; i < sizeKeeper; i++) {
 			if (arrayGroups[i].GetGroupNumber() == groupNumber) {
-				throw Exceptions{ "The group with the number " + to_string(groupNumber) + "already exists"};
+				throw Exceptions{ "The group with the number " + to_string(groupNumber) + " already exists"};
 			}
 			else { continue; }
 		}
@@ -78,6 +78,13 @@ void Keeper::FindGroup(int number, int choice)
 	}
 	if (isExisted == false) { cout << "Group with number " << number << " doesn't existed" << endl; }
 	else if (isExisted && choice == 1) { arrayGroups[index].AddStudent(); }
+	else if (isExisted && choice == 2) {
+		if (arrayGroups[index].GetSizeGroup() == 0) {
+			cout << "Before deleting add 1 or more students to the group "
+				<< arrayGroups[index].GetGroupNumber() << "!!!";
+		}
+		else { arrayGroups[index].DeleteStudents(); }
+	}
 	else if (isExisted && choice == 3) { arrayGroups[index].PrintStudents(); }
 }
 
@@ -100,25 +107,42 @@ void Keeper::PrintGroups() const
 void Keeper::PrintStudents() const
 {
 	Student* students = nullptr;
-	for (int i = 0; i < sizeKeeper; i++) {
-		if (arrayGroups[i].GetSizeGroup() > 0) {
-			students = arrayGroups[i].GetArrayStudents();
-			bool isFind = false;
-			for (int j = 0; j < arrayGroups[i].GetSizeGroup(); j++) {
-				if (students[j].GetAverageMark() > 4.0) {
-					cout << endl;
-					students[j].PrintStudent();
-					cout << "Number of the group: " << arrayGroups[i].GetGroupNumber();
-					isFind = true;
+	if (sizeKeeper == 0) { cout << "\nBefore printing, please, add students to groups!" << endl; }
+	else {
+		for (int i = 0; i < sizeKeeper; i++) {
+			if (arrayGroups[i].GetSizeGroup() > 0) {
+				students = arrayGroups[i].GetArrayStudents();
+				bool isFind = false;
+				for (int j = 0; j < arrayGroups[i].GetSizeGroup(); j++) {
+					if (students[j].GetAverageMark() > 4.0) {
+						cout << endl;
+						students[j].PrintStudent();
+						cout << "Number of the group: " << arrayGroups[i].GetGroupNumber();
+						isFind = true;
+					}
+					else { continue; }
 				}
-				else { continue; }
+				if (!isFind) { cout << "\nNone group has students with an average score >4.0" << endl; }
 			}
-			if (!isFind) { cout << "\nNo group has students with an average score >4.0" << endl; }
-		}
-		else {
-			cout << "\nBefore printing, please, add students to groups!" << endl;
 		}
 	}
+}
+
+void Keeper::DeleteGroup(int number)
+{
+	bool isExisted = false;
+	for (int i = 0; i < sizeKeeper; i++) {
+		if (arrayGroups[i].GetGroupNumber() == number) {
+			int number = arrayGroups[i].GetGroupNumber();
+			arrayGroups[i].DeleteGroup();
+			isExisted = true;
+			sizeKeeper--;
+			cout << "Group with number: " << number<< " was deleted successfully!";
+			break;
+		}
+		else { continue; }
+	}
+	if (isExisted == false) { cout << "Group with number " << number << " doesn't existed" << endl; }
 }
 
 Keeper& Keeper::operator=(const Keeper& other)
