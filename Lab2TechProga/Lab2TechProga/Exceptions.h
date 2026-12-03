@@ -7,5 +7,6 @@ class Exceptions {
 private:
 	std::string message;
 public:
-	std::string GetMessge() { return message; }
+	Exceptions(std::string message) : message{ message } {};
+	std::string GetMessge() const { return message; }
 };
