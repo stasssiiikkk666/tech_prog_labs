@@ -14,7 +14,7 @@ private:
 public:
 	Group();
 	Group(string subjects, int group);
-	Group(Group& other);
+	Group(const Group& other);
 	~Group();
 
 	void SetSubjects(string subjects) { this->subjects = subjects; }
@@ -29,6 +29,10 @@ public:
 
 	void AddStudent();
 	void PrintStudents() const;
+	void DeleteStudents();
+	void DeleteGroup();
 
+	string& ValidFIO(string& FIO);
+	string& ValidGrades(string& marks);
 	Group& operator=(const Group& other);
 };

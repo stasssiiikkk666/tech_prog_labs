@@ -63,91 +63,48 @@ void Group::SetArrayStudents(string FIO, string grades)
 		delete[] arrayStudents;
 		arrayStudents = copyArray;
 	}
-	this->SetAverageMark();
 	sizeGroup++;
+	this->SetAverageMark();
 	cout << "Student was successfully added!" << endl;
 }
 
 void Group::SetAverageMark()
 {
-	float sum = 0.0;
-	for (int i = 0; i < sizeGroup; i++) {
-		sum += this->arrayStudents[i].GetAverageMark();
+	if (sizeGroup == 0) {
+		throw Exceptions{ "Dividing by zero isn't apply!!!" };
 	}
-	averageMark = sum / sizeGroup;
+	else {
+		float sum = 0.0;
+		for (int i = 0; i < sizeGroup; i++) {
+			sum += this->arrayStudents[i].GetAverageMark();
+		}
+		averageMark = sum / sizeGroup;
+	}
 }
 
 void Group::AddStudent()
 {
-	string FIO, marks, validData;
-	bool isValid = false;
+	string FIO = "", marks = "";
+	bool validData = false;
 	try {
-		const regex r(R"(^\s*[A-Z][-a-z]{1,100}\s(?:[A-Z]\.){1,3}$)");
-		const regex invalid(R"((?:\s+))");
-		do {
-			cout << "Enter full name of student (Ivanov I.I.): ";
-			getline(cin, FIO);
-			if (regex_match(FIO, r)) {
-				isValid = true;
-			}
-		} while (isValid == false);
-		do {
-			isValid = false;
-			cout << "Enter student's grades: ";
-			getline(cin, marks);
-			if (regex_match(marks, invalid) || marks.empty()) {
-				isValid = false;
-			}
-			else { isValid == true; }
-		} while (isValid == false);
-
-		size_t posInvalid = 0, posValid = 0, i = 0;
-		while (i < marks.length() + 1) {
-			posInvalid = marks.find_first_not_of("345 ", posInvalid);
-			posValid = marks.find_first_of("345", posInvalid);
-
-			if (posInvalid == std::string::npos && posValid == std::string::npos) { break; }
-			if (posInvalid != std::string::npos) { i = posInvalid; }
-
-			cout << "\nMark " << marks[posInvalid] << " isn't invalid!!! It will be deleted from array." << endl;
-			if (i == 0) {
-				marks.erase(posInvalid, posValid - posInvalid);
-			}
-			else if (i == marks.length() - 1) {
-				marks.erase(posInvalid);
-			}
-			else {
-				marks.replace(posInvalid, posValid - posInvalid, " ");
-				posValid = marks.find_first_of("345", posInvalid);
-
-				posInvalid = posValid;
-				i = posValid;
-			}
-		}
-		string validMarks = "345";
-		for (size_t j = 0; j < marks.length() - 1; j) {
-			if (marks[j] == ' ' && marks[j + 1] == ' ') {
-				marks.erase(j, 1);
-			}
-			else if (validMarks.find(marks[j]) != string::npos && validMarks.find(marks[j + 1]) != string::npos) {
-				marks.insert(j + 1, " ");
-				j++;
-			}
-			else { j++; }
-		}
+		FIO = ValidFIO(FIO);
+		marks = ValidGrades(marks);
+		validData = true;
 	}
 	catch (const Exceptions& ex) {
+		cout << "Fail adding student " << FIO << endl;
 		cout << ex.GetMessge() << endl;
 	}
-	SetArrayStudents(FIO, marks);
+	if (validData == true) { SetArrayStudents(FIO, marks); }
 }
 
 void Group::PrintStudents() const
 {
 	if (sizeGroup > 0) {
 		for (int i = 0; i < sizeGroup; i++) {
-			cout << "Student's full name: " << arrayStudents[i].GetFIO() << endl;
+			cout << "\nStudent's full name: " << arrayStudents[i].GetFIO() << endl;
 			cout << "Student's group: " << this->GetGroupNumber() << endl;
+			cout << "Student's grades: ";
 			cout << "[" << arrayStudents[i].GetGradesArray() << "]" << endl;
 			cout << "Average grade: " << arrayStudents[i].GetAverageMark() << endl;
 		}
@@ -157,9 +114,98 @@ void Group::PrintStudents() const
 	}
 }
 
-void Group::DeleteStudent()
+void Group::DeleteStudents()
 {
+	string FIO = "";
+	FIO= ValidFIO(FIO);
+	for (size_t i = 0; i < GetSizeGroup(); i++) {
+		if (arrayStudents[i].GetFIO() == FIO) {
+			arrayStudents[i].DeleteStudent();
+			sizeGroup--;
+			this->SetAverageMark();
+			cout << "Student with FIO: " << FIO << " was deleted from the Group "
+				<< this->GetGroupNumber() << " successfully!";
+			break;
+		}
+		else if (i == GetSizeGroup()) { cout << "Student with FIO: " << FIO << " doesn't exist!"; }
+		else { continue; }
+	}
+}
 
+void Group::DeleteGroup()
+{
+	this->~Group();
+}
+
+string& Group::ValidFIO(string& FIO)
+{
+	bool isValid = false;
+	const regex r(R"(^\s*[A-Z][-a-z]{1,100}\s(?:[A-Z]\.){1,3}$)");
+	
+	do {
+		cout << "Enter full name of student (Ivanov I.I.): ";
+		getline(cin, FIO);
+		if (regex_match(FIO, r)) {
+			isValid = true;
+		}
+	} while (isValid == false);
+	return FIO;
+}
+
+string& Group::ValidGrades(string& marks)
+{
+	bool isValid = false;
+	const regex invalid(R"((?:\s+))");
+	do {
+		cout << "Enter student's grades: ";
+		getline(cin, marks);
+		if (regex_match(marks, invalid) || marks.empty()) {
+			isValid = false;
+		}
+		else { isValid = true; }
+	} while (isValid == false);
+
+	size_t posInvalid = 0, posValid = 0, i = 0;
+	while (i < marks.length() + 1) {
+		posInvalid = marks.find_first_not_of("345 ", posInvalid);
+		posValid = marks.find_first_of("345", posInvalid);
+
+		if (posInvalid == std::string::npos && posValid == std::string::npos) { break; }
+		if (posInvalid != std::string::npos) { i = posInvalid; }
+
+		cout << "\nMark " << marks[posInvalid] << " isn't invalid!!! It will be deleted from array." << endl;
+		if (i == 0) {
+			marks.erase(posInvalid, posValid - posInvalid);
+		}
+		else if (i == marks.length() - 1) {
+			marks.erase(posInvalid);
+		}
+		else {
+			marks.replace(posInvalid, posValid - posInvalid, " ");
+			posValid = marks.find_first_of("345", posInvalid);
+
+			posInvalid = posValid;
+			i = posValid;
+		}
+		if (marks.empty()) {
+			throw Exceptions{ "None of the grades are valid!" };
+		}
+	}
+	string validMarks = "345";
+	for (size_t j = 0; j < marks.length() - 1; j) {
+		if (marks[j] == ' ' && marks[j + 1] == ' ') {
+			marks.erase(j, 1);
+		}
+		else if (validMarks.find(marks[j]) != string::npos && validMarks.find(marks[j + 1]) != string::npos) {
+			marks.insert(j + 1, " ");
+			j++;
+		}
+		else { j++; }
+	}
+	if (marks[marks.length() - 1] == ' ') {
+		marks.erase(marks.length() - 1, 1);
+		}
+	return marks;
 }
 
 Group& Group::operator=(const Group& other)
