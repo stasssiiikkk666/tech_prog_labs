@@ -1,6 +1,7 @@
 ﻿#include <iostream>
 #include "Keeper.h"
 #include "Exceptions.h"
+#include "Task2.h"
 #include <string>
 #include <sstream>
 using namespace std;
@@ -32,7 +33,7 @@ int main()
 				Zadanie1Menu();
 				break;
 			case 2:
-				Zadanie2Menu();
+				ProcessingFile();
 				break;
 			case 0:
 				break;
